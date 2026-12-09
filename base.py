@@ -53,6 +53,19 @@ class GoalResult(BaseModel):
     reason: str | None = None
 
 
+def _unescape_html_bounded(text: str, *, max_rounds: int = 10) -> str:
+    """Decode repeated HTML entities in bounded passes so sanitization stays idempotent."""
+    cur = text
+    for _ in range(max_rounds):
+        if "&" not in cur:
+            break
+        nxt = html.unescape(cur)
+        if nxt == cur:
+            break
+        cur = nxt
+    return cur
+
+
 def sanitize_sensor_text(
     text: str, settings: Settings | None = None, *, max_tokens: int = 90
 ) -> str:
@@ -62,6 +75,10 @@ def sanitize_sensor_text(
     cleaned = clean_text(str(text or ""))
     if not cleaned:
         return ""
+    if "&" in cleaned:
+        cleaned = clean_text(_unescape_html_bounded(cleaned))
+        if not cleaned:
+            return ""
     if settings is not None:
         candidates = {
             val
