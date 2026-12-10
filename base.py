@@ -132,6 +132,8 @@ class BaseModule(ABC):
     preferred_voice_format: str = "ogg_opus"
     supports_sticker: bool = False
     supports_rich_card: bool = False
+    supports_document: bool = False
+    accepts_turn_attachments: bool = False
     supports_emoji_like: bool = False
     supports_poke: bool = False
     supports_typing: bool = False
@@ -204,6 +206,20 @@ class BaseModule(ABC):
         before_send=None,
     ) -> str:
         """Send an image/sticker/card after the final gate and return the platform message ID."""
+        raise NotImplementedError
+
+    async def send_document(
+        self,
+        message: Message,
+        file_bytes: bytes,
+        *,
+        filename: str,
+        mime_type: str = "application/octet-stream",
+        caption: str | None = None,
+        reply_to: str | None = None,
+        before_send=None,
+    ) -> str:
+        """Send a document/file after the final gate and return the platform message/file ID."""
         raise NotImplementedError
 
     async def send_emoji_like(
